@@ -108,7 +108,7 @@ permalink: "/pages/:title*/:slug" - this will match /pages/page-title/child/page
 
 ## PHP code section
 
-The PHP code section is optional, but the front matter and the HTML markup sections are both required. For example:
+The PHP code section is optional, but the front matter and the HTML markup sections are both required. It is written in the page file, page markup and PHP code cannot be edited from the admin area. For example:
 
 ```blade
 ---
@@ -123,6 +123,21 @@ function onStart()
 ---
 <h3>{{ $this->page->hello }}</h3>
 ```
+
+## Page builder pages
+
+A page can render sections and blocks arranged in the admin area, instead of fixed markup, by using the [`@themeBlocks`](../customize/markup-guide#themeblocks) directive:
+
+```blade
+---
+title: About us
+permalink: /about
+layout: default
+---
+@themeBlocks
+```
+
+A page whose markup is only `@themeBlocks` is listed in the page builder, where its sections, title, permalink and layout can be changed. Pages added from the page builder are created as page files like this one. See the [page builder](../customize/page-builder) documentation for declaring buildable pages and their default sections.
 
 ## Using layouts
 

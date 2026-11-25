@@ -578,14 +578,15 @@ TastyIgniter includes several form widgets, although it is common for extensions
 - [Connector](../extend/forms#connector)
 - [Data table](../extend/forms#data-table)
 - [Date picker](../extend/forms#date-picker)
+- [Mail builder](../extend/forms#mail-builder)
 - [Markdown editor](../extend/forms#markdown-editor)
 - [Media finder](../extend/forms#media-finder)
+- [Page builder](../extend/forms#page-builder)
 - [Record editor](../extend/forms#record-editor)
 - [Relation](../extend/forms#relation)
 - [Repeater](../extend/forms#repeater)
 - [Rich editor](../extend/forms#rich-editor--wysiwyg)
 - [Status editor](../extend/forms#status-editor)
-- [Template editor](../extend/forms#template-editor)
 
 #### Code editor
 
@@ -735,6 +736,21 @@ The following options are available for the `datepicker` form widget type:
 - `startDate`: The minimum date that can be selected.
 - `endDate`: The maximum date that can be selected.
 
+#### Mail builder
+
+`mailbuilder` renders the block-based editor used for mail templates, layouts and partials, with a live preview and a variable picker. The field value is the list of blocks. See [mail builder blocks](../advanced/mail#mail-builder-blocks).
+
+```php
+'blocks' => [
+    'type' => 'mailbuilder',
+    'mode' => 'template',
+],
+```
+
+The following options are available for the `mailbuilder` field type:
+
+- `mode`: The kind of record being edited: `template`, `layout` or `partial`. It decides which blocks are offered. Default is `template`.
+
 #### Markdown editor
 
 `markdown` renders an editor field for editing markdown content.
@@ -768,6 +784,25 @@ The following options are available for the `mediafinder` form widget type:
 - `isMulti`: Whether to allow multiple media selections. Default is `false`.
 - `useAttachment`: Whether to use the attachment ID instead of the media path. Default is `false`.
 - `thumbOptions`: Configuration options for generating media thumbnails. Default is `['fit' => 'contain', 'width' => 122, 'height' => 122]`.
+
+#### Page builder
+
+`pagebuilder` renders the [page builder](../customize/page-builder): a sortable list of sections, each with a column layout and blocks inside its columns. The field value is the sections array.
+
+```php
+'sections' => [
+    'label' => 'Sections',
+    'type' => 'pagebuilder',
+    'pageCode' => 'static',
+],
+```
+
+The following options are available for the `pagebuilder` field type:
+
+- `themeCode`: The code of the theme whose blocks are offered. Defaults to the active theme.
+- `pageCode`: The page code used to decide which blocks are available and required, see [declaring buildable pages](../customize/page-builder#declaring-buildable-pages).
+- `showPages`: When `true`, lists the theme's buildable pages beside the sections with the actions to save, reset, add, rename and delete pages. It is used by the theme page builder and expects an `Igniter\Main\Models\ThemePage` model. Default is `false`.
+- `pageUrl`: The admin URL of a page in the builder, with `{theme}` and `{page}` placeholders. Used with `showPages`.
 
 ##### Record editor
 
@@ -927,26 +962,6 @@ The following options are available for the `statuseditor` form widget type:
 - `statusColorFrom`: The model attribute to use as the color for the status.
 - `statusRelationFrom`: The relation name to use for fetching status records.
 - `assigneeRelationFrom`: The relation name to use for fetching assignee records.
-
-#### Template editor
-
-`templateeditor` renders a field for editing theme template files.
-
-```php
-'content' => [
-    'label' => 'Content',
-    'type' => 'templateeditor',
-],
-```
-
-The following options are available for the `templateeditor` field type:
-
-- `form`: The form definition for creating and managing [layouts](../customize/layouts) and [pages](../customize/pages) template files. Either a reference to the [form definition file](../extend/forms#form-definition-file) or an array of fields.
-- `formName`: The form name to use for the template editor popup.
-- `addLabel`: The label to display on the add button.
-- `editLabel`: The label to display on the edit button.
-- `deleteLabel`: The label to display on the delete button.
-- `placeholder`: The placeholder text to display when no template is selected.
 
 ## Displaying the form
 

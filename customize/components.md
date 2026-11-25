@@ -6,15 +6,15 @@ sortOrder: 140
 
 ## Introduction
 
-Components implements content and features that extend your TastyIgniter website. They can be added, removed, and rearranged from _Design > Themes > Editor_ in the admin area.
+Components implements content and features that extend your TastyIgniter website. They are attached to pages and layouts in the theme template files, and can be offered as blocks that are added, removed, and rearranged with the [page builder](../customize/page-builder) from _Design > Themes_ in the admin area.
 
 Other than displaying HTML markup on a page, components can handle [AJAX requests](../advanced/ajax-request).
 
-In this section, you'll learn the basics of building, registering and rendering both [Igniter](../customize/components#theme-component) and [Livewire](#livewire-component) components within a TastyIgniter application. Starting with version 4, you can use Livewire components within your theme layouts or pages. You can register both Igniter and Livewire components using the `registerComponents` method and attach them into your pages or layouts via the Admin Interface.
+In this section, you'll learn the basics of building, registering and rendering both [Igniter](../customize/components#theme-component) and [Livewire](#livewire-component) components within a TastyIgniter application. Starting with version 4, you can use Livewire components within your theme layouts or pages. You can register both Igniter and Livewire components using the `registerComponents` method and attach them into your pages or layouts in the template files, or offer them as [page builder blocks](../customize/page-builder#component-blocks).
 
 ## Livewire Component
 
-To create a Livewire component, extend the `\Livewire\Component` class, implement the `DefineComponent` interface, and register it to be displayed on your site and available from the Admin Interface. If you're new to Livewire component development, the [Components section of the Livewire documentation](https://livewire.laravel.com/docs/components) provides a good starting point.
+To create a Livewire component, extend the `\Livewire\Component` class, implement the `DefineComponent` interface, and register it to be displayed on your site and available to the page builder in the Admin Interface. If you're new to Livewire component development, the [Components section of the Livewire documentation](https://livewire.laravel.com/docs/components) provides a good starting point.
 
 Livewire components are stored in the `/src/Livewire` subdirectory within an extension directory. Additionally, component partials should be placed in `resources/views/livewire` to align with Laravel package conventions.
 
@@ -124,10 +124,10 @@ public function defineProperties(): array
 
 | Key             | Description                                                                                                                                                                                                            |
 |-----------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **label**       | required, the property label, it is used by the component Selector in the Admin Interface.                                                                                                                             |
+| **label**       | required, the property label, it is used by the page builder block settings form in the Admin Interface.                                                                                                                             |
 | **type**        | optional, specifies the property type. The type defines the form field type. Currently supported types are **text**, **number**, **checkbox**, **radio**, **select** and **selectlist**. Default value: **text**. |
 | **default**     | optional, the default property value.                                                                                                                                                                                  |
-| **comment**     | optional, the property description, it is used by the component Selector in the Admin Interface.                                                                                                                       |
+| **comment**     | optional, the property description, it is used by the page builder block settings form in the Admin Interface.                                                                                                                       |
 | **placeholder** | optional placeholder for text and select properties.                                                                                                                                                                   |
 | **options**     | optional array of options for checkbox, radio, select, selectlist properties.                                                                                                                                          |
 
@@ -217,7 +217,7 @@ For more information, reference the [Livewire Component Lifecycle Hooks document
 
 ### Rendering the component
 
-Use the admin interface to display components on pages and layouts. You can also display a component on a page or layout manually using a file editor by following the example below:
+Display a component on a page or layout by adding it to the template file, as in the example below. To let site owners place the component from the admin interface, register it as a [page builder block](../customize/page-builder#component-blocks).
 
 ```blade
 <livewire:acme.hello-world::hello-block />
@@ -403,10 +403,10 @@ The method should return an array with the property keys as indexes and the prop
 
 | Key             | Description                                                                                                                                                                                                            |
 |-----------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **label**       | required, the property label, it is used by the component Selector in the Admin Interface.                                                                                                                             |
+| **label**       | required, the property label, it is used by the page builder block settings form in the Admin Interface.                                                                                                                             |
 | **type**        | optional, specifies the property type. The type defines the form field type. Currently supported types are **text**, **number**, **checkbox**, **radio**, **select** and **selectlist**. Default value: **text**. |
 | **default**     | optional, the default property value.                                                                                                                                                                                  |
-| **comment**     | optional, the property description, it is used by the component Selector in the Admin Interface.                                                                                                                       |
+| **comment**     | optional, the property description, it is used by the page builder block settings form in the Admin Interface.                                                                                                                       |
 | **placeholder** | optional placeholder for text and select properties.                                                                                                                                                                   |
 | **options**     | optional array of options for checkbox, radio, select, selectlist properties.                                                                                                                                          |
 
@@ -547,7 +547,7 @@ public function onRun()
 }
 ```
 
-Handler functions can be defined in the layout and page [PHP code section](../customize/themes#php-code-section) and component classes. Here is an example of a page or layout PHP section with handler functions:
+Handler functions can be defined in the layout and page [PHP code section](../customize/themes#php-code-section) of the template files and component classes. Here is an example of a page or layout PHP section with handler functions:
 
 ```blade
 ---
@@ -572,7 +572,7 @@ These handlers are executed in the following sequence:
 
 ### Rendering the component
 
-Use the admin interface to attach components to pages and layouts. You can also attach a component to a page or layout manually using a file editor by following the example below:
+Attach a component to a page or layout by adding it to the front matter of the template file, as in the example below. Components can no longer be attached from the admin interface.
 
 ```yaml
 ---

@@ -35,7 +35,7 @@ The convention is to have a basic layout called `default.blade.php` and be used 
 
 ## Front matter section
 
-The front matter section is optional for layouts. The optional front matter parameter `description` is used in the Admin Interface.
+The front matter section is optional for layouts. The optional front matter parameter `description` is used in the Admin Interface, for example when choosing the layout of a page in the [page builder](../customize/page-builder).
 
 | Variable       | Description                                                   |
 |----------------|---------------------------------------------------------------|
@@ -81,7 +81,7 @@ food: "Pizza"
 
 ## PHP code section
 
-The PHP code section and front matter are both optional, but the HTML markup section is required. For example:
+The PHP code section and front matter are both optional, but the HTML markup section is required. It is written in the layout file, layout markup and PHP code cannot be edited from the admin area. For example:
 
 ```blade
 ---

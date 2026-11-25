@@ -47,7 +47,7 @@ public function boot()
 
 ## Writing mail
 
-In TastyIgniter, you can send mail messages using either mail templates or mail views. Mail templates can be managed through the _Design > Mail templates_ admin page.  On the other hand, mail views supplied by the application or extension are stored in the `resources/views` directory within the extension's directory.
+In TastyIgniter, you can send mail messages using either mail templates or mail views. Mail templates can be managed through the _Design > Mail templates_ admin page, where their content is built from blocks with the [mail builder](#mail-builder).  On the other hand, mail views supplied by the application or extension are stored in the `resources/views` directory within the extension's directory.
 
 Optionally, you can [register mail views in the Extension class](../advanced/mail#registering-mail-templates-layouts--partials) with the `registerMailTemplates` method. This enables automatic generation of mail templates for easy customization via the admin interface.
 
@@ -98,7 +98,9 @@ subject = "Your order has been placed"
 
 Mail templates are used to define the structure of the mail message. You can create mail templates in the admin interface by navigating to _Design > Mail templates_. The `code` specified in the template is a unique identifier and cannot be changed once created.
 
-Here is an example of a simple mail template:
+In the admin interface, the content of a mail template is built from blocks with the [mail builder](#mail-builder). The markup of a template can no longer be written or edited there. The subject may use variables, such as `{{ $order_number }}`, any other Blade syntax in the subject is shown as typed.
+
+A mail template supplied as a mail view file is written by hand. Here is an example of a simple mail template:
 
 ```blade
 subject: Your order has been placed
@@ -112,11 +114,11 @@ subject: Your order has been placed
 
 ### Creating mail layouts
 
-Mail layouts can be created by navigating to _Design > Mail templates > Layouts_ in the admin interface. Mail layouts are used to define the structure of the mail message, including the header, footer, and other common elements. The `code` specified in the layout is a unique identifier and cannot be changed once created.
+Mail layouts can be created by navigating to _Design > Mail templates > Layouts_ in the admin interface. Mail layouts are used to define the structure of the mail message, including the header, footer, and other common elements. The `code` specified in the layout is a unique identifier and cannot be changed once created. Like mail templates, layouts are built from blocks with the [mail builder](#mail-builder) in the admin interface, with a content block marking where the mail message is placed.
 
 By default, TastyIgniter comes with a `default` mail layout that can be used as a starting point for creating custom mail layouts.
 
-Here is an example of a simple mail layout:
+Here is an example of a simple mail layout view file:
 
 ```blade
 <!DOCTYPE html>
@@ -149,9 +151,9 @@ In this example, the layout includes a header, main content, and footer sections
 
 ### Creating mail partials
 
-Mail partials are reusable components that can be included in mail templates and layouts. You can create mail partials by navigating to _Design > Mail templates > Partials_ in the admin interface. The `code` specified in the partial is a unique identifier and cannot be changed once created.
+Mail partials are reusable components that can be included in mail templates and layouts. You can create mail partials by navigating to _Design > Mail templates > Partials_ in the admin interface. The `code` specified in the partial is a unique identifier and cannot be changed once created. Partials are also built with the [mail builder](#mail-builder), and can define parameters that are filled in where the partial is used.
 
-Here is an example of a simple mail partial:
+Here is an example of a simple mail partial view file:
 
 ```blade
 name = "Footer"
@@ -288,6 +290,108 @@ $order->mailSend('vendor.extension::mail.message', 'customer');
 ```
 
 Possible values for the recipient type are `customer`, `location` or `admin`.
+
+## Mail builder
+
+Mail templates, layouts and partials are edited in the admin interface with the mail builder. A mail is a list of blocks, such as a heading, text, button, image, panel or table, shown beside a live preview. Variables are inserted from a picker that lists the variables available to the mail being edited, and the colours of all mails are set from the builder's theme options.
+
+The blocks are compiled to the Blade markup and plain text stored with the template, layout or partial when it is saved. Only markup produced by blocks is stored: arbitrary HTML, Blade and PHP cannot be entered in the admin interface. Mail view files in extensions are not affected and can use any Blade syntax.
+
+When a registered mail view is opened in the builder, its content is turned into blocks. Content that cannot be turned into blocks is kept as a read-only **Imported content** block that still renders from the original mail view file. To change it, delete the block and rebuild that part with blocks.
+
+### Mail builder blocks
+
+Extensions can add their own blocks to the mail builder. A block is a class that extends `Igniter\System\Classes\MailBuilder\BaseMailBlock`, defines the form fields used to edit its settings, and compiles itself to Blade:
+
+```php
+namespace Acme\HelloWorld\MailBlocks;
+
+use Igniter\System\Classes\MailBuilder\BaseMailBlock;
+use Igniter\System\Classes\MailBuilder\BladeFragment;
+use Igniter\System\Classes\MailBuilder\BladeWriter;
+use Igniter\System\Classes\MailBuilder\CompileContext;
+use Igniter\System\Classes\MailBuilder\TextWriter;
+
+class Notice extends BaseMailBlock
+{
+    public function blockDetails(): array
+    {
+        return [
+            'code' => 'notice',
+            'name' => 'Notice',
+            'icon' => 'fa fa-circle-info',
+        ];
+    }
+
+    public function defineFields(): array
+    {
+        return [
+            'text' => [
+                'label' => 'Text',
+                'type' => 'text',
+                'default' => 'Thank you for your order',
+                'validationRule' => ['required', 'string', 'max:255'],
+            ],
+        ];
+    }
+
+    public function toBlade(array $settings, BladeWriter $writer, CompileContext $context): BladeFragment
+    {
+        return $writer->tag('p', [
+            'style' => $writer->static('text-align: center'),
+        ], $writer->text($settings['text'] ?? ''));
+    }
+
+    public function toText(array $settings, TextWriter $writer, CompileContext $context): BladeFragment
+    {
+        return $writer->text($settings['text'] ?? '');
+    }
+}
+```
+
+The `blockDetails` method returns the following details:
+
+| Key             | Description                                                                                                                  |
+|-----------------|------------------------------------------------------------------------------------------------------------------------------|
+| **code**        | A unique code for the block, **required**.                                                                                   |
+| **name**        | The block name shown in the builder, can be a language key.                                                                  |
+| **description** | A short description shown in the builder, **optional**.                                                                      |
+| **icon**        | The icon CSS class, **optional**. Defaults to `fa fa-cube`.                                                                  |
+| **category**    | The group the block is listed under, **optional**. Defaults to `content`.                                                    |
+| **modes**       | Where the block can be used: `template`, `layout` and `partial`, **optional**. Defaults to all three.                        |
+| **unique**      | When `true`, the block can only be used once in a mail, **optional**.                                                        |
+| **required**    | When `true`, or a list of modes, a mail of that kind must contain the block, **optional**.                                   |
+| **conditional** | When `true`, the block can be shown only when a variable is set or empty, **optional**. Defaults to `true`.                  |
+
+The field types supported by `defineFields` are `text`, `textarea`, `markdown`, `select`, `number`, `switch`, `color`, `url`, `image`, `variable`, `param` and `table`.
+
+Blocks never return raw strings. The `toBlade` method builds its output with the `BladeWriter`, which escapes every value: `text` and `markdown` write escaped content and keep allowed `{{ $variable }}` tokens as variables, `tag` writes an HTML element, `var` echoes a registered variable, and `url`, `color` and `number` write validated values. The optional `toText` method builds the plain-text version of the block, blocks without one are left out of the plain-text mail.
+
+Register the blocks by overriding the `registerMailBlocks` method of the [Extension class](../extend/extensions#extension-class-methods):
+
+```php
+public function registerMailBlocks(): array
+{
+    return [
+        \Acme\HelloWorld\MailBlocks\Notice::class,
+    ];
+}
+```
+
+To extend or remove existing blocks, register a callback with the `MailBlockManager` class:
+
+```php
+use Igniter\System\Classes\MailBuilder\BaseMailBlock;
+use Igniter\System\Classes\MailBuilder\MailBlockManager;
+
+resolve(MailBlockManager::class)->registerCallback(function (MailBlockManager $manager) {
+    $manager->extendBlock('button', fn (BaseMailBlock $block) => $block->addFields([
+        'tracking_code' => ['label' => 'Tracking code', 'type' => 'text'],
+    ]));
+
+    $manager->removeBlock('spacer');
+});
+```
 
 ## Registering mail templates, layouts & partials
 

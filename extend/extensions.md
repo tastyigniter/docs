@@ -151,6 +151,9 @@ The following methods are supported in the extension class:
 | **registerMailLayouts()**      | registers any mail view layouts supplied by this extension.                                                                |
 | **registerMailTemplates()**    | registers any mail view templates supplied by this extension, see below for example.                                       |
 | **registerMailPartials()**     | registers any mail view partials supplied by this extension.                                                               |
+| **registerMailBlocks()**       | registers any [mail builder blocks](../advanced/mail#mail-builder-blocks) supplied by this extension.                      |
+| **registerBlocks()**           | registers any [page builder blocks](../customize/page-builder#registering-blocks) supplied by this extension.              |
+| **registerSectionLayouts()**   | registers any [page builder section layouts](../customize/page-builder#section-layouts) supplied by this extension.        |
 | **registerSchedule()**         | registers any [scheduled tasks](../advanced/scheduling-tasks) supplied by this extension.                                  |
 | **registerPaymentGateways()**  | registers any payment gateways supplied by this extension. |
 
