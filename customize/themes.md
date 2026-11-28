@@ -8,7 +8,7 @@ sortOrder: 100
 
 TastyIgniter themes are files that work together to create a TastyIgniter website. Each theme can be different, offering site owners many choices to change their website look instantly. Themes, just like extensions are built on the foundation of Laravel packages.
 
-Themes typically contains all the [pages](../customize/pages), [partials](../customize/partials), [layouts](../customize/layouts), assets files and an optional theme PHP file (`theme.php`). Additionally, a theme can have a manifest file (`theme.json`) and a meta directory (`_meta`) that contains the assets manifest file (`assets.json`) and a fields file (`fields.php`) for the Theme settings feature through the Admin Interface.
+Themes typically contains all the [pages](../customize/pages), [partials](../customize/partials), [layouts](../customize/layouts), assets files and an optional theme PHP file (`theme.php`). Additionally, a theme can have a manifest file (`theme.json`) and a meta directory (`_meta`) that contains the assets manifest file (`assets.json`) and a fields file (`fields.php`) for the Theme settings feature through the Admin Interface. A theme can also support the [page builder](../customize/page-builder), which lets site owners arrange the content of its pages from the Admin Interface.
 
 Activating a theme can be done through the _Design > Themes_ Admin page with the Theme Selector or by running this command:
 
@@ -35,7 +35,10 @@ acme/                         <=== Theme vendor directory
       meta/                    <=== Meta directory
         assets.json            <=== Registers global css, js files and HTML meta tags
         fields.php             <=== Registers form fields for the theme customization
+        builder.php            <=== Registers pages and default sections for the page builder
       views/                   <=== Theme views directory
+        _builder/              <=== Page builder section and block views
+          section.blade.php
         _layouts/              <=== Layouts directory
           default.blade.php
         _pages/                <=== Pages directory contains the website pages
@@ -153,6 +156,8 @@ JavaScript code should be placed in external files whenever possible. Use [`@scr
 
 Template is a file that defines how a page or layout is organized and how its content is displayed. It can contain up to three sections: front-matter, PHP code, and HTML markup. These sections are separated by the `---` sequence.
 
+> Template files are edited on the filesystem with a code editor. The template editor has been removed from the admin area, so the markup and PHP code sections can no longer be changed from _Design > Themes_. Site owners rearrange page content with the [page builder](../customize/page-builder) instead.
+
 A **page template** file looks like this:
 
 ```blade
@@ -220,7 +225,7 @@ layout: default
 
 ### PHP code section
 
-This section is executed each time before the template is rendered. It is optional and the content depends on the type of template it is defined within. The PHP open `<?php` and close `?>` tags should always be set
+This section is executed each time before the template is rendered. It is optional and the content depends on the type of template it is defined within. The PHP code section can only be written in the template file, it cannot be added or edited from the admin area. The PHP open `<?php` and close `?>` tags should always be set
 within the section separator `---` on a different line. For example:
 
 ```blade
@@ -245,7 +250,7 @@ The PHP section is converted to a PHP class when the template is parsed, you can
 
 ### HTML markup
 
-The HTML section defines the markup to be rendered by the template. The HTML section content can contain both HTML and PHP tags, functions, the content depends on whether the template is a page or layout.
+The HTML section defines the markup to be rendered by the template. The HTML section content can contain both HTML and PHP tags, functions, the content depends on whether the template is a page or layout. A page can hand its content over to the page builder by rendering the [`@themeBlocks`](../customize/markup-guide#themeblocks) directive.
 
 ## Including theme partials
 

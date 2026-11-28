@@ -117,6 +117,22 @@ The directive has a single required parameter - the name of the content template
 @themeContent('content-name')
 ```
 
+### `@themeBlocks`
+
+The `@themeBlocks` directive renders the [page builder](../customize/page-builder) sections of a page. Without a parameter it renders the sections of the current page:
+
+```blade
+@themeBlocks
+```
+
+You can pass the code of another buildable page to render its sections instead:
+
+```blade
+@themeBlocks('home')
+```
+
+The directive renders nothing when the page has no sections.
+
 ### `@themeStyles`
 
 The `@themeStyles` directive renders all stylesheets that are defined during the rendering of the page. This includes all `.css` files registered within the `resources/meta/assets.json` manifest file, as well as stylesheets injected using the controller's `addCss` method. The directive has no parameters.
