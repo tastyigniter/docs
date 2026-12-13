@@ -4,7 +4,14 @@ section: "getting-started"
 sortOrder: 10
 ---
 
-As of Version 4, TastyIgniter can be installed using the **[setup wizard](#setup-wizard-installation)** (recommended for shared hosting), as a [stand-alone application](#stand-alone-installation), or as a [package](#package-installation) inside an existing Laravel application.
+As of Version 4, TastyIgniter can be installed using the **[setup wizard](#setup-wizard-installation)** (recommended for shared hosting), as a [stand-alone application](#stand-alone-installation), [with Docker](docker) (recommended for a VPS or dedicated server), or as a [package](#package-installation) inside an existing Laravel application.
+
+| | Setup wizard | Composer (stand-alone) | [Docker](docker) |
+| --- | --- | --- | --- |
+| Best for | Shared hosting | Developers, custom servers | A VPS or dedicated server |
+| SSH needed | No | Yes | Yes |
+| Queue and scheduler | You set them up | You set them up | Included |
+| Updating TastyIgniter | Admin updater | Admin updater or Composer | Admin updater |
 
 ## Setup Wizard Installation
 
@@ -34,6 +41,9 @@ Composer is **not** required for the initial wizard installation. It **is** requ
 1. **Delete `setup.php` and the `setup/` directory** after confirming the site works.
 
 For installation problems, see [Troubleshooting](#troubleshooting).
+
+> Have a VPS or dedicated server rather than shared hosting? [Installing with Docker](docker) is simpler there.
+
 ### What the wizard does automatically
 
 - Downloads the latest **TastyIgniter distribution release with bundled dependencies** from [GitHub Releases](https://github.com/tastyigniter/TastyIgniter/releases) (`tastyigniter-*.zip`, includes `vendor/`)
@@ -74,7 +84,9 @@ For installation problems, see [Troubleshooting](#troubleshooting).
 
 ## Stand-alone Installation
 
-For VPS, Docker, or local development with terminal access.
+For a VPS or local development with terminal access, using Composer.
+
+> On a VPS, [installing with Docker](docker) sets up PHP, the web server, MySQL, HTTPS, the queue worker and the scheduler for you.
 
 ### Requirements
 
@@ -116,6 +128,8 @@ composer require tastyigniter/core
 From here, you can move on to the [Setting up TastyIgniter](#setting-up-tastyigniter) step.
 
 ## Setting up TastyIgniter
+
+**Docker:** The image runs `igniter:install` on first start and sets up the scheduler and queue worker. See [Installing with Docker](docker) instead of the steps below.
 
 **Setup wizard path:** If you used the wizard, `igniter:install` already ran automatically — skip to [Post-installation steps](#post-installation-steps).
 
