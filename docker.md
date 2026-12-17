@@ -48,9 +48,12 @@ curl -fsSL https://raw.githubusercontent.com/tastyigniter/docker/main/install.sh
 | --- | --- | --- |
 | `TI_DIR` | `tastyigniter` | Folder to install into |
 | `TI_DOMAIN` | *(empty)* | Domain for automatic HTTPS. Leave empty to serve `http://localhost` |
+| `TI_PROXY` | `n` | `y` when your own reverse proxy handles HTTPS. See [Behind your own reverse proxy](#behind-your-own-reverse-proxy) |
+| `TI_URL` | *(empty)* | With `TI_PROXY`: the public address, such as `https://shop.example.com` |
+| `TI_PROXY_NETWORK` | *(empty)* | With `TI_PROXY`: the proxy's Docker network to join. Leave empty to publish `HTTP_PORT` on the host instead |
 | `TI_SITE_NAME` | `My Restaurant` | Restaurant name |
 | `TI_SITE_EMAIL` | `hello@example.com` | Site and sender email address |
-| `HTTP_PORT`, `HTTPS_PORT` | `80`, `443` | Host ports |
+| `HTTP_PORT`, `HTTPS_PORT` | `80`, `443` | Host ports. With `TI_PROXY` and no network, `HTTP_PORT` defaults to `8080` |
 | `TI_START` | `1` | Set to `0` to write the files without starting the stack |
 
 The script will not overwrite an existing `.env`.
@@ -213,20 +216,70 @@ Certificates are stored in the `caddy_data` volume, so they survive restarts and
 
 ### Behind your own reverse proxy
 
-If another proxy or load balancer (Nginx, Traefik, Cloudflare and so on) handles HTTPS in front of the container, serve plain HTTP from the container and let the proxy terminate TLS:
+If another proxy already handles HTTPS on the server (Nginx Proxy Manager, Traefik, Nginx, a load balancer and so on), the container serves plain HTTP and the proxy forwards to it. Caddy stays in the image, because it is the web server that runs PHP, but it gets no certificates and does not redirect to HTTPS.
+
+#### With the setup script
+
+Answer `y` when the script asks whether your own reverse proxy handles HTTPS, then give the public URL. It asks for the proxy's Docker network:
+
+- **Give the network** (for a proxy running in Docker, such as Nginx Proxy Manager). The site publishes no ports on the host and joins that network. In the proxy, forward to `http://tastyigniter-web:80`. Find the network name with `docker network ls`.
+- **Leave it empty.** The site publishes plain HTTP on port `8080` (or `HTTP_PORT`). In the proxy, forward to `http://<server IP>:8080`.
+
+Without the questions:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/tastyigniter/docker/main/install.sh | TI_PROXY=y TI_URL=https://shop.example.com TI_PROXY_NETWORK=npm_default sh
+```
+
+#### By hand
+
+Set these in `.env`:
 
 ```dotenv
 SERVER_NAME=:80
-HTTP_PORT=8080
 APP_URL=https://shop.example.com
-TRUSTED_PROXIES=*
+TRUSTED_PROXIES=PRIVATE_SUBNETS
 SESSION_SECURE_COOKIE=true
 ```
 
-- `HTTP_PORT` is the host port your proxy forwards to. Change it if port 80 is already taken.
+- `SERVER_NAME=:80` serves plain HTTP.
 - `APP_URL` is the public `https://` address, so links and redirects use HTTPS.
-- `TRUSTED_PROXIES` lets TastyIgniter read the proxy's `X-Forwarded-*` headers, so it sees each visitor's real IP address (used for login rate limits and logs) and knows the request came in over HTTPS. Use `*` only when the container's port can be reached through your proxy alone. Otherwise list the proxy's IP addresses or CIDR ranges, comma-separated, for example `172.16.0.0/12` for a proxy on a Docker network.
+- `TRUSTED_PROXIES` lets TastyIgniter read the proxy's `X-Forwarded-*` headers, so it sees each visitor's real IP address (used for login rate limits and logs) and knows the request came in over HTTPS. `PRIVATE_SUBNETS` trusts proxies on private addresses, such as a proxy container on the same server. You can also list the proxy's IP addresses or CIDR ranges, comma-separated, or use `*` when the container's port can be reached through your proxy alone.
 - `SESSION_SECURE_COOKIE` sends the session cookie over HTTPS only.
+
+`compose.yaml` publishes ports 80 and 443, which your proxy most likely uses already. Create a `compose.override.yaml` next to it. Docker Compose reads it automatically; the `!reset` and `!override` tags need Compose 2.24.4 or newer. Use one of these.
+
+To join the proxy's Docker network, with no ports published on the host, replace `npm_default` with your proxy's network:
+
+```yaml
+services:
+  web:
+    ports: !reset []
+    networks:
+      default:
+      proxy:
+        aliases: [tastyigniter-web]
+
+networks:
+  proxy:
+    name: npm_default
+    external: true
+```
+
+The proxy then forwards to `http://tastyigniter-web:80`.
+
+To publish plain HTTP on a host port instead, set `HTTP_PORT=8080` in `.env` and use:
+
+```yaml
+services:
+  web:
+    ports: !override
+      - "${HTTP_PORT:-8080}:80"
+```
+
+The proxy then forwards to `http://<server IP>:8080`. If the proxy runs in Docker, do not use `127.0.0.1`: inside the proxy's container, that address is the container itself.
+
+Apply the changes with `docker compose up -d`.
 
 > `TRUSTED_PROXIES` is read by `config/trustedproxy.php`, which the image adds to new installs. An install first started from an older image does not have this file. Copy [`docker/trustedproxy.php`](https://github.com/tastyigniter/docker/blob/main/docker/trustedproxy.php) into `config/` in the `app` volume to use the setting.
 
@@ -333,7 +386,7 @@ docker compose exec web tail -n 100 storage/logs/laravel.log
 
 - *Symptom:* `docker compose up` fails with "port is already allocated" or "address already in use".
 - *Cause:* Another web server is already listening on port 80 or 443.
-- *Fix:* Stop the other server, or set `HTTP_PORT` and `HTTPS_PORT` in `.env` to free ports. Automatic HTTPS needs ports 80 and 443, so on other ports use [your own reverse proxy](#behind-your-own-reverse-proxy).
+- *Fix:* Stop the other server, or set `HTTP_PORT` and `HTTPS_PORT` in `.env` to free ports. Automatic HTTPS needs ports 80 and 443. If another proxy already uses them, set TastyIgniter up [behind your own reverse proxy](#behind-your-own-reverse-proxy), which also stops publishing port 443.
 
 ### The site is not ready after starting
 
